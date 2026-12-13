@@ -1,7 +1,8 @@
 <div align="center">
 
+# IMPORTANT: At this moment I have NOT started a car on this version of firmware 
 
-## Changes Fot SparkEFI ECU and J35A4 specific
+Changes Fot SparkEFI ECU and J35A4 specific:
 1. Fully Sequantial Spark and Injection. [globals.h  IGN/INJ_CHANNELS = 6]
 2. Decoder For J35A4. Primary - 12 tooth with 0 skips. Secondary - 4/2. [init.cpp - only J35A4 trigger setup, decoder.cpp - only J35A4 trigger was left]
 3. Specific Spark EFI Pinout. [init.cpp file. case 31]
