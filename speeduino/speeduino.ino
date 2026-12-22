@@ -1,6 +1,7 @@
+
 /*
 Speeduino - Simple engine management for the Arduino Mega 2560 platform
-Copyright (C) Josh Stewart
+Copyright (C) Josh Stewarttrue
 
 This program is free software; you can redistribute it and/or
 modify it under the terms of the GNU General Public License

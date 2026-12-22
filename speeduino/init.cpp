@@ -3144,10 +3144,11 @@ void initialiseTriggers(void)
       
   primaryTriggerEdge   = RISING; //Works with j35a4
   secondaryTriggerEdge = FALLING;
-  configPage4.TrigSpeed = CAM_SPEED;
+  configPage4.TrigSpeed = CRANK_SPEED;
+  //configPage2.perToothIgn = true;   //per tooth ignition timing
+
   //if(configPage4.TrigEdge == 0)    { primaryTriggerEdge = RISING;   } else { primaryTriggerEdge = FALLING;   } //I do not need this settupablee
   //if(configPage4.TrigEdgeSec == 0) { secondaryTriggerEdge = RISING; } else { secondaryTriggerEdge = FALLING; }
-
 
 
   triggerSetup_J35A4();

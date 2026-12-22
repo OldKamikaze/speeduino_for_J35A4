@@ -492,30 +492,14 @@ static inline void checkPerToothTiming(int16_t crankAngle, uint16_t currentTooth
     {
       adjustCrankAngle(ignitionSchedule4, ignition4EndAngle, crankAngle);
     }
-#if IGN_CHANNELS >= 5
     else if ( (currentTooth == ignition5EndTooth) )
     {
       adjustCrankAngle(ignitionSchedule5, ignition5EndAngle, crankAngle);
     }
-#endif
-#if IGN_CHANNELS >= 6
     else if ( (currentTooth == ignition6EndTooth) )
     {
       adjustCrankAngle(ignitionSchedule6, ignition6EndAngle, crankAngle);
     }
-#endif
-#if IGN_CHANNELS >= 7
-    else if ( (currentTooth == ignition7EndTooth) )
-    {
-      adjustCrankAngle(ignitionSchedule7, ignition7EndAngle, crankAngle);
-    }
-#endif
-#if IGN_CHANNELS >= 8
-    else if ( (currentTooth == ignition8EndTooth) )
-    {
-      adjustCrankAngle(ignitionSchedule8, ignition8EndAngle, crankAngle);
-    }
-#endif
   }
 }
 /** @} */
@@ -906,25 +890,57 @@ J35A4 12 Crank (0 missing) + 6 Cam with 2 missing
 
 #define TEETH_BETWEEN_4_1_MIN   12 - CRANK_DEADBND  //Teeth on a crank after 4th to first
 #define TEETH_BETWEEN_4_1_MAX   12 + CRANK_DEADBND  //Teeth on a crank after 4th to first
+#define GP3_CRANK_COUNT_MAX     13                  //Teeth Crank count in case of cam sensor fail based on gp3
 
-#define DECODER_TEST
-
+//#define DECODER_TEST
 #ifdef DECODER_TEST  
 void debug_j35a4(){
   char buff[256];
 
   snprintf(buff, sizeof(buff), 
-    "SYNC: %d, FR: %d, CR_CNT: %d, SEC_CNT: %d, GP3: %d, RPM: %d||", //FR = fist revolution 360 <> Angle: %d,
+    "SYNC: %d, FR: %d, CR_CNT: %d, SEC_CNT: %d, GP3: %d, desyncs: %d||", //FR = fist revolution 360 <> Angle: %d,
     currentStatus.hasSync,
     revolutionOne,
     toothCurrentCount, 
     secondaryToothCount,
     targetGap3,
-    currentStatus.RPM
+    currentStatus.syncLossCounter
   );
 
   Serial.println(buff);
 }    
+#endif 
+
+//#define SPARK_TEST
+#ifdef SPARK_TEST
+void debug_spark_test(int16_t s1, int16_t s2, int16_t s3, int16_t s4, int16_t s5, int16_t s6){
+    char buff[256];
+
+  snprintf(buff, sizeof(buff), 
+    "s1: %d, s2: %d, s3: %d, s4: %d, s5: %d, s6: %d|", //FR = fist revolution 360 <> Angle: %d,
+     s1, s2, s3, s4, s5, s6
+  );
+
+  Serial.println(buff);
+}
+#endif 
+
+
+//#define ANGLE_TEST
+#ifdef ANGLE_TEST
+void debug_angle_test(int angle){
+    char buff[256];
+
+  snprintf(buff, sizeof(buff), 
+    "angle: %d, revOne: %d, tooth: %d, sec_tooth: %d, |", 
+    angle,
+    revolutionOne,
+    toothCurrentCount - 1,
+    secondaryToothCount
+  );
+
+  Serial.println(buff);
+}
 #endif 
 
 void triggerSetup_J35A4(void){
@@ -961,12 +977,20 @@ void triggerPri_J35A4(void){
     toothLastMinusOneToothTime = toothLastToothTime;
     toothLastToothTime = curTime;
 
-    if ( currentStatus.hasSync == true ){
-      toothOneMinusOneTime  = toothOneTime;
-      toothOneTime          = curTime; 
+    if ( currentStatus.hasSync == true ){     
+      if ((toothCurrentCount == 1)||(toothCurrentCount == (CRANK_COUNT + 1))){
+        toothOneMinusOneTime = toothOneTime;
+        toothOneTime = curTime;
+      } else if (targetGap3 >= GP3_CRANK_COUNT_MAX)
+        currentStatus.syncLossCounter++; //Indicates likely sync loss, cam may failed
+
+      setFilter(curGap); //Recalc the new filter value
+
+    #ifdef ANGLE_TEST
+      debug_angle_test(getCrankAngle_J35A4());
+    #endif        
     }
 
-    setFilter(curGap); //Recalc the new filter value
   }
 };
 
@@ -992,24 +1016,24 @@ void triggerSec_J35A4(void){
 
     //We are always looking for big gap, to flip the bit and confirm sync
     //we do crank calibration on 1st signal after big gap and third gap
-    //im strict on tooth count at the moment for tests
 
     if ((targetGap3 >= TEETH_BETWEEN_4_1_MIN) && (targetGap3 <= TEETH_BETWEEN_4_1_MAX)){ //This is big gap, when it is that big, it is 1st cyl TDC
       revolutionOne         = true; //0-360
-
       toothCurrentCount   = 0;
       secondaryToothCount = 1;
       
       currentStatus.startRevolutions ++;
       if (currentStatus.startRevolutions >= configPage4.StgCycles)  currentStatus.hasSync = true;
     } else if ((targetGap3 >= TEETH_BETWEEN_CYL_MIN) && (targetGap3 <= TEETH_BETWEEN_CYL_MAX)){ //small gaps
-      //Whe only counting here till 3thr pulse
-      if (secondaryToothCount == 3){
-        revolutionOne         = false; //360-720
-        toothCurrentCount     = CRANK_COUNT;
+      //Whe only counting here till 4thr pulse
+      if (secondaryToothCount == 4){
+        revolutionOne         = false; 
+        toothCurrentCount     = CRANK_COUNT;  //do not reset to when cam is main/ crank count - 1
       }
     } else {
-      if (currentStatus.hasSync == true) currentStatus.syncLossCounter++; //Indicates likely sync loss, crank may failed
+      if (currentStatus.hasSync == true){
+        currentStatus.syncLossCounter++; //Indicates likely sync loss, crank may failed
+      }
     }
 
     if (currentStatus.syncLossCounter > 3) currentStatus.hasSync = false;
@@ -1017,6 +1041,7 @@ void triggerSec_J35A4(void){
     #ifdef DECODER_TEST 
       debug_j35a4();
     #endif
+  
 
     targetGap3 = 0;       //reset crnk gap, finally
   } else {
@@ -1029,12 +1054,12 @@ uint16_t getRPM_J35A4(void){
   if( currentStatus.hasSync == true ) {
     //Account for cam speed
     if( currentStatus.RPM < currentStatus.crankRPM ){
-      return crankingGetRPM(CRANK_COUNT, 360);
-    } else {
-      return  stdGetRPM(360);
+        return crankingGetRPM(CRANK_COUNT, false);      
+    } else {      
+        return stdGetRPM(false);           
     }
   }
-  return 0U; 
+  return 0U;
 };
 
 int getCrankAngle_J35A4(void){
@@ -1051,18 +1076,20 @@ int getCrankAngle_J35A4(void){
     interrupts();
 
     //Handle case where the secondary tooth was the last one seen
-    if(tempToothCurrentCount == 0) { tempToothCurrentCount = configPage4.triggerTeeth; }
+    if(tempToothCurrentCount == 0) { tempToothCurrentCount = 1; }
 
     int crankAngle = ((tempToothCurrentCount - 1) * triggerToothAngle) + configPage4.triggerAngle; //Number of teeth that have passed since tooth 1, multiplied by the angle each tooth represents, plus the angle that tooth 1 is ATDC. This gives accuracy only to the nearest tooth.
 
     elapsedTime = (lastCrankAngleCalc - tempToothLastToothTime);
     crankAngle += timeToAngleDegPerMicroSec(elapsedTime);
 
-    //Sequential check (simply sets whether we're on the first or 2nd revolution of the cycle)
-    if ( (tempRevolutionOne == true) && (configPage4.TrigSpeed == CRANK_SPEED) ) { crankAngle += 360; }
+
+     //Sequential check (simply sets whether we're on the first or 2nd revolution of the cycle)
+    //if (tempRevolutionOne == true) { crankAngle += 360; }  //if crank speed
 
     if (crankAngle >= 720) { crankAngle -= 720; }
     if (crankAngle < 0) { crankAngle += CRANK_ANGLE_MAX; }
+
 
     return crankAngle;
 };
@@ -1080,18 +1107,19 @@ static uint16_t __attribute__((noinline)) calcEndTeeth_DualWheel(int ignitionAng
 
 
 void triggerSetEndTeeth_J35A4(void){
-  //The toothAdder variable is used for when a setup is running sequentially, but the primary wheel is running at crank speed. This way the count of teeth will go up to 2* the number of primary teeth to allow for a sequential count.
-  byte toothAdder = 0;
-  if( (configPage4.sparkMode == IGN_MODE_SEQUENTIAL) && (configPage4.TrigSpeed == CRANK_SPEED) ) { toothAdder = CRANK_COUNT; }
+    ignition1EndTooth = calcEndTeeth_DualWheel(ignition1EndAngle, CRANK_COUNT);  //crnk - seq and crank
+    ignition2EndTooth = calcEndTeeth_DualWheel(ignition2EndAngle, CRANK_COUNT);
+    ignition3EndTooth = calcEndTeeth_DualWheel(ignition3EndAngle, CRANK_COUNT);
+    ignition4EndTooth = calcEndTeeth_DualWheel(ignition4EndAngle, CRANK_COUNT);
+    ignition5EndTooth = calcEndTeeth_DualWheel(ignition5EndAngle, CRANK_COUNT);
+    ignition6EndTooth = calcEndTeeth_DualWheel(ignition6EndAngle, CRANK_COUNT);  
 
-  ignition1EndTooth = calcEndTeeth_DualWheel(ignition1EndAngle, toothAdder);
-  ignition2EndTooth = calcEndTeeth_DualWheel(ignition2EndAngle, toothAdder);
-  ignition3EndTooth = calcEndTeeth_DualWheel(ignition3EndAngle, toothAdder);
-  ignition4EndTooth = calcEndTeeth_DualWheel(ignition4EndAngle, toothAdder);
-  ignition5EndTooth = calcEndTeeth_DualWheel(ignition5EndAngle, toothAdder);
-  ignition6EndTooth = calcEndTeeth_DualWheel(ignition6EndAngle, toothAdder);
+   
+  #ifdef SPARK_TEST
+    debug_spark_test(ignition1EndTooth, ignition2EndTooth, ignition3EndTooth, ignition4EndTooth, ignition5EndTooth, ignition6EndTooth);
+  #endif
+
 };
-
 
 /** @} */
 
