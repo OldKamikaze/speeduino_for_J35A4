@@ -1,7 +1,7 @@
 #Project Attributes.
 #TunerStudio by EFI Analytics, Inc
-#Last Saved on: Sun Dec 20 11:15:57 PST 2026
-#Sun Dec 20 11:15:57 PST 2026
+#Last Saved on: Sun Dec 27 21:01:03 PST 2026
+#Sun Dec 27 21:01:03 PST 2026
 Triggers.ActiveTriggers=cltTempWarning|TriggeredPage 1 Refresh\:  vssRefresh > 0 |playRacecarWOT|
 engine_constantsEngine\ Constants_height=625
 CommSettingpop-osCommDriver.RS232\ Serial\ InterfaceCom\ Port=/dev/ttyUSB0
@@ -22,7 +22,7 @@ injCharsInjector\ Characteristics_X=480
 CommSettingpop-osCommDriver.RS232\ Serial\ Interface2nd\ Com\ Port=
 ecuSettings=AFR|CELSIUS|enablehardware_test|resetcontrol_standard|
 CommSettingMSCommDriver.RS232\ Serial\ InterfaceBluetooth\ Port=false
-sparkSettingsSpark\ Settings_width=708
+sparkSettingsSpark\ Settings_width=797
 engine_constantsEngine\ Constants_X=349
 commPort=
 engine_constantsEngine\ Constants_Y=59
@@ -51,6 +51,7 @@ projectName=J35A4_v1
 fanSettingsFan\ Settings_X=474
 CommSettingpop-osCommDriver.RS232\ Serial\ InterfaceBluetooth\ Port=false
 engine_constantsEngine\ Constants_width=667
+io_summaryI/O\ Summary_height=736
 idleAdvanceSettingsIdle\ Advance\ Settings_Y=170
 revLimiterDialogRev\ Limiter_Y=90
 fanSettingsFan\ Settings_Y=181
@@ -61,25 +62,32 @@ airdensity_curveIAT\ density\ correction_X=432
 crankPWCranking\ Settings_width=581
 triggerSettingsTrigger\ Settings_width=485
 airdensity_curveIAT\ density\ correction_Y=158
+io_summaryI/O\ Summary_X=1003
 CommSettingMSCommDriver.controllerInterfaceId=RS232 Serial Interface
 engineProtectionHard\ Limit\ Configuration_width=385
+io_summaryI/O\ Summary_Y=32
 firmwareDescription=Speeduino 2025.01.7
 revLimiterDialogRev\ Limiter_X=526
 CommSettingMSCommDriver.RS232\ Serial\ Interface2nd\ Com\ Port=
 cranking_enrich_curve_showText=false
 idleAdvanceSettingsIdle\ Advance\ Settings_width=1313
 baroFuel_curveBaro\ fuel\ correction_X=456
+idleSettingsIdle\ Settings_Y=32
 injCharsInjector\ Characteristics_height=680
+idleSettingsIdle\ Settings_X=1003
 sparkTblIgnition\ Advance\ Table_width=678
 CommSettingCom\ Port=
+io_summaryI/O\ Summary_width=359
 engineProtectionHard\ Limit\ Configuration_Y=49
 sparkTblIgnition\ Advance\ Table_height=447
 engineProtectionHard\ Limit\ Configuration_X=490
 CommSettingpop-osCommDriver.controllerInterfaceId=RS232 Serial Interface
+idleSettingsIdle\ Settings_width=363
 baroFuel_curveBaro\ fuel\ correction_Y=165
 tuneFileDir=/home/artem/ap_workspace/ZeroDEV/ECU_NEW/J35A4_FIRMWARE_202501.7/Tuner Studio/J35A4_v1
 sparkSettingsSpark\ Settings_Y=135
 revLimiterDialogRev\ Limiter_width=314
+idleSettingsIdle\ Settings_height=736
 lastDisplayedTuneFile=
 airdensity_curveIAT\ density\ correction_height=427
 crankPWCranking\ Settings_height=650

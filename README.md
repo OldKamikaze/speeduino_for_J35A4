@@ -1,21 +1,34 @@
 ## IMPORTANT: At this moment I have NOT started a car on this version of firmware 
 
-Speeduinot forum topic: https://speeduino.com/forum/viewtopic.php?t=6027&start=10
+Speeduino forum topic: https://speeduino.com/forum/viewtopic.php?t=6027&start=10
 
 Changes Fot SparkEFI ECU and J35A4 specific: 
 1. Fully Sequantial Spark and Injection. [globals.h  IGN/INJ_CHANNELS = 6]
 2. Decoder For J35A4. Primary - 12 tooth with 0 skips. Secondary - 4/2. [init.cpp - only J35A4 trigger setup, decoder.cpp - only J35A4 trigger was left]
 3. Specific Spark EFI Pinout. [init.cpp file. case 31]
 4. ISR(TIMER1_COMPX_vect) was appropriated for 6+6 config from aux, board_avr2560.cpp and .h - remaped
-5. Aux functions like idle, boost and vvt are disabled, for now
 
 <br>
 
 Not working or tested:
 1. VVT
 2. Idle Control 
-3. Sequential 6+6, at this moment synced with 1st cyl, rest needs verification 
-<br><br><br>
+
+Tested:
+1. Dedcoder synced 
+2. 6+6 Sequantial firing
+
+<br>
+
+Cylinders Wiring (H - Honda, S - Speeduino)
+
+| Left | Right | 
+| --- | --- |
+| H1-S1 | H4-S2 |
+| H2-S3 | H5-S4 |
+| H3-S5 | H6-S6 |
+
+<br><br>
 
 
 <img src="https://github.com/speeduino/wiki.js/raw/master/img/Speeduino%20logo_med.png" alt="Speeduino" width="600" />

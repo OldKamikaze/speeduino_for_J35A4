@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <msq xmlns="http://www.msefi.com/:msq">
-    <bibliography author="TunerStudio MS Ultra 3.3.01 - EFI Analytics, Inc." tuneComment="" writeDate="Sun Dec 20 11:49:33 PST 2026"/>
+    <bibliography author="TunerStudio MS Ultra 3.3.01 - EFI Analytics, Inc." tuneComment="" writeDate="Tue Dec 29 10:01:22 PST 2026"/>
     <versionInfo fileFormat="5.0" firmwareInfo="Speeduino+2025.01.7" nPages="15" signature="speeduino 202501"/>
     <page>
         <pcVariable digits="0" name="rpmhigh" units="rpm">8000.0</pcVariable>
@@ -499,7 +499,7 @@
         <constant name="injType">"Port"</constant>
         <constant name="nCylinders">"6"</constant>
         <constant name="algorithm">"TPS"</constant>
-        <constant name="fixAngEnable">"Off"</constant>
+        <constant name="fixAngEnable">"On"</constant>
         <constant name="nInjectors">"6"</constant>
         <constant name="engineType">"Even fire"</constant>
         <constant name="flexEnabled">"Off"</constant>
@@ -726,7 +726,7 @@
       </constant>
     </page>
     <page number="3" size="128">
-        <constant digits="0" name="TrigAng" units="Deg">0.0</constant>
+        <constant digits="0" name="TrigAng" units="Deg">30.0</constant>
         <constant digits="0" name="FixAng" units="Deg">0.0</constant>
         <constant digits="0" name="CrankAng" units="Deg">0.0</constant>
         <constant digits="0" name="TrigAngMul">0.0</constant>
@@ -2270,7 +2270,7 @@
         <constant digits="2" name="onboard_log_tr4_thr_off" units="V">25.5</constant>
         <constant name="unused13_125_2">"space"</constant>
         <constant digits="0" name="hwTestIgnDuration" units="ms">10.0</constant>
-        <constant digits="0" name="hwTestInjDuration" units="ms">10.0</constant>
+        <constant digits="0" name="hwTestInjDuration" units="ms">20.0</constant>
     </page>
     <page number="13" size="288">
         <constant cols="16" digits="0" name="advTable2" rows="16" units="deg">

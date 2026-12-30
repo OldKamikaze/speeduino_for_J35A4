@@ -978,11 +978,20 @@ void triggerPri_J35A4(void){
     toothLastToothTime = curTime;
 
     if ( currentStatus.hasSync == true ){     
-      if ((toothCurrentCount == 1)||(toothCurrentCount == (CRANK_COUNT + 1))){
+      if (toothCurrentCount == 1){
+        revolutionOne         = true;
         toothOneMinusOneTime = toothOneTime;
         toothOneTime = curTime;
-      } else if (targetGap3 >= GP3_CRANK_COUNT_MAX)
-        currentStatus.syncLossCounter++; //Indicates likely sync loss, cam may failed
+      } else if (toothCurrentCount == 13){ //Second Crank Rev
+        revolutionOne         = false;
+        toothOneMinusOneTime = toothOneTime;
+        toothOneTime = curTime;
+      } 
+      
+      if (targetGap3 >= GP3_CRANK_COUNT_MAX) { //Indicates likely sync loss, cam sensor may failed
+        currentStatus.syncLossCounter++; 
+        if (currentStatus.syncLossCounter > 2) currentStatus.hasSync = false;
+      }
 
       setFilter(curGap); //Recalc the new filter value
 
@@ -1018,7 +1027,6 @@ void triggerSec_J35A4(void){
     //we do crank calibration on 1st signal after big gap and third gap
 
     if ((targetGap3 >= TEETH_BETWEEN_4_1_MIN) && (targetGap3 <= TEETH_BETWEEN_4_1_MAX)){ //This is big gap, when it is that big, it is 1st cyl TDC
-      revolutionOne         = true; //0-360
       toothCurrentCount   = 0;
       secondaryToothCount = 1;
       
@@ -1026,23 +1034,21 @@ void triggerSec_J35A4(void){
       if (currentStatus.startRevolutions >= configPage4.StgCycles)  currentStatus.hasSync = true;
     } else if ((targetGap3 >= TEETH_BETWEEN_CYL_MIN) && (targetGap3 <= TEETH_BETWEEN_CYL_MAX)){ //small gaps
       //Whe only counting here till 4thr pulse
-      if (secondaryToothCount == 4){
-        revolutionOne         = false; 
+      if (secondaryToothCount == 4){   
         toothCurrentCount     = CRANK_COUNT;  //do not reset to when cam is main/ crank count - 1
+        currentStatus.startRevolutions ++;
       }
     } else {
       if (currentStatus.hasSync == true){
         currentStatus.syncLossCounter++; //Indicates likely sync loss, crank may failed
+        if (currentStatus.syncLossCounter > 2) currentStatus.hasSync = false;
       }
     }
-
-    if (currentStatus.syncLossCounter > 3) currentStatus.hasSync = false;
     
     #ifdef DECODER_TEST 
       debug_j35a4();
     #endif
   
-
     targetGap3 = 0;       //reset crnk gap, finally
   } else {
     triggerSecFilterTime = revolutionTime >> 1; //Set filter at 25% of the current cam speed. This needs to be performed here to prevent a situation where the RPM and triggerSecFilterTime get out of alignment and curGap2 never exceeds the filter value
